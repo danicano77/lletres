@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lletres</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="panel" id="panel">
+      <div class="panel-inner">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Apps Music</p>
+            <h1>Lletres</h1>
+            <p class="sub">Visualitza lletres de cançons, paràgraf a paràgraf.</p>
+          </div>
+          <button class="icon-btn panel-close" id="closePanelBtn" aria-label="Tanca el menú" title="Tanca el menú">✕</button>
+        </div>
+
+        <section class="card">
+          <h2>Carrega una lletra</h2>
+
+          <label class="field">
+            <span>Arxiu .txt</span>
+            <input type="file" id="fileInput" accept=".txt,text/plain" />
+          </label>
+
+          <label class="field">
+            <span>O enganxa el text</span>
+            <textarea id="pasteInput" rows="6" placeholder="Enganxa aquí la lletra...&#10;&#10;# Títol de cançó&#10;## Subtítol (sota el títol)&#10;### Tornada / Estrofa&#10;Text del paràgraf..."></textarea>
+          </label>
+          <button class="btn primary" id="loadPasteBtn" type="button">Fes servir aquest text</button>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn" id="saveTxtBtn" type="button">Desa .txt</button>
+          </div>
+          <p class="status" id="loadStatus" aria-live="polite"></p>
+        </section>
+
+        <section class="card">
+          <h2>Aparença</h2>
+
+          <label class="field">
+            <div class="label-row">
+              <span>Mida de la lletra</span>
+              <span class="value-badge" id="fontSizeValue">64 px</span>
+            </div>
+            <input type="range" id="fontSize" min="28" max="120" value="64" />
+          </label>
+
+          <label class="field">
+            <div class="label-row">
+              <span>Amplada del text</span>
+              <span class="value-badge" id="widthValue">900 px</span>
+            </div>
+            <input type="range" id="textWidth" min="480" max="1600" value="900" />
+          </label>
+
+          <label class="field">
+            <span>Tema</span>
+            <div class="segmented" id="themePicker">
+              <button type="button" class="seg active" data-theme="dark">Fosc</button>
+              <button type="button" class="seg" data-theme="light">Clar</button>
+              <button type="button" class="seg" data-theme="sepia">Sèpia</button>
+            </div>
+          </label>
+
+          <label class="field check">
+            <input type="checkbox" id="autoFit" checked />
+            <span>Ajusta automàticament perquè el paràgraf càpiga a la pantalla</span>
+          </label>
+
+          <label class="field">
+            <div class="label-row">
+              <span>Transició (fade)</span>
+              <span class="value-badge" id="fadeValue">200 ms</span>
+            </div>
+            <input type="range" id="fadeDuration" min="0" max="1000" step="50" value="200" />
+            <small class="hint">0 = sense transició. Aplica en canviar de paràgraf.</small>
+          </label>
+        </section>
+
+        <section class="card small">
+          <h2>Controls</h2>
+          <ul class="controls-list">
+            <li><kbd>Espai</kbd> / <kbd>→</kbd> següent paràgraf</li>
+            <li><kbd>←</kbd> paràgraf anterior</li>
+            <li><kbd>↑</kbd> / <kbd>↓</kbd> cançó anterior / següent</li>
+            <li><kbd>Inici</kbd> / <kbd>Fi</kbd> principi / final</li>
+            <li><kbd>F</kbd> pantalla completa</li>
+            <li><kbd>M</kbd> mostra / amaga el menú</li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+
+    <main class="stage" id="stage">
+      <header class="topbar">
+        <button class="icon-btn" id="openPanelBtn" aria-label="Obre el menú" title="Menú (M)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="topbar-center">
+          <p class="song-name" id="songName">Cap lletra carregada</p>
+          <p class="progress-text" id="progressText">0 / 0</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="fullscreenBtn" aria-label="Pantalla completa" title="Pantalla completa (F)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="lyric-viewport" id="lyricViewport">
+        <div class="lyric-frame" id="lyricFrame">
+          <div class="lyric-content" id="lyricContent">
+            <p class="placeholder">Carrega un arxiu <strong>.txt</strong> o enganxa una lletra des del menú.</p>
+            <p class="placeholder subtle">Després prem <kbd>Espai</kbd> per avançar.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="bottombar">
+        <button class="nav-btn" id="prevBtn" type="button" aria-label="Anterior">
+          <span class="nav-arrow">←</span>
+          <span>Anterior</span>
+        </button>
+        <div class="progress-wrap">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="hint-bottom">Prem <kbd>Espai</kbd> per passar al següent</p>
+        </div>
+        <button class="nav-btn primary" id="nextBtn" type="button" aria-label="Següent">
+          <span>Següent</span>
+          <span class="nav-arrow">→</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
