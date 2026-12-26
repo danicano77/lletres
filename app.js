@@ -960,6 +960,7 @@
       state.songIndex = clamp(Number(saved.songIndex) || 0, 0, Math.max(0, state.songs.length - 1));
       state.index = clamp(Number(saved.index) || 0, 0, Math.max(0, currentParagraphs().length - 1));
       render(true);
+      setStatus('Sessió recuperada (configuració, text i posició).', 'ok');
       return;
     }
 
