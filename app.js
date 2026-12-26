@@ -1,7 +1,8 @@
 /**
  * Lletres - visualitzador de lletres per paràgrafs.
- * Carrega .txt/.json o text enganxat i mostra un paràgraf a la vegada.
- * Suporta múltiples cançons (separades per títol # H1 o via JSON).
+ * Carrega .txt o text enganxat i mostra un paràgraf a la vegada.
+ * Suporta múltiples cançons (separades per títol # H1).
+ * Desa la configuració i l'última sessió per restaurar-les en obrir de nou.
  */
 (() => {
   'use strict';
@@ -20,6 +21,7 @@
   };
 
   const STORAGE_KEY = 'lletres-config-v1';
+  const SESSION_KEY = 'lletres-session-v1';
 
   // ---------- Elements ----------
   const el = {
@@ -90,6 +92,32 @@
       if (data.panelHidden === true) el.app.classList.add('panel-hidden');
     } catch (_) {
       /* ignore */
+    }
+  }
+
+  /** Save the current text + position so reopening resumes where we left off. */
+  function saveSession() {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        text: el.pasteInput.value || songsToText(state.songs),
+        docName: state.docName,
+        songIndex: state.songIndex,
+        index: state.index,
+      }));
+    } catch (_) {
+      /* ignore storage errors (quota, private mode, etc.) */
+    }
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data.text !== 'string' || !data.text.trim()) return null;
+      return data;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -602,6 +630,7 @@
 
   function render(immediate) {
     syncMeta();
+    saveSession();
     const block = currentParagraph();
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fade = (!immediate && !reduceMotion) ? (Number(state.fadeMs) || 0) : 0;
@@ -908,6 +937,14 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => fitText()).catch(() => {});
     }
+
+    // Save everything when the window/tab closes or is hidden
+    const saveAll = () => { saveConfig(); saveSession(); };
+    window.addEventListener('pagehide', saveAll);
+    window.addEventListener('beforeunload', saveAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveAll();
+    });
   }
 
   // ---------- Init ----------
@@ -915,6 +952,16 @@
     loadConfig();
     syncControls();
     bindEvents();
+
+    const saved = loadSession();
+    if (saved) {
+      // Restore the last session: config is already applied, now text + position.
+      loadText(saved.text, saved.docName || 'Lletres');
+      state.songIndex = clamp(Number(saved.songIndex) || 0, 0, Math.max(0, state.songs.length - 1));
+      state.index = clamp(Number(saved.index) || 0, 0, Math.max(0, currentParagraphs().length - 1));
+      render(true);
+      return;
+    }
 
     // Demo content (shows # title, ## subtitle, ### section)
     const demo = [

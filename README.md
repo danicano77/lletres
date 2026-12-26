@@ -15,7 +15,7 @@ App web senzilla per visualitzar lletres de cançons, paràgraf a paràgraf.
 - **Transició fade in/out** ajustable (ms) en canviar de paràgraf
 - **Ajust automàtic**: si un paràgraf és molt llarg, s'encongeix perquè càpiga sencer a la pantalla segons la mida configurada
 - Estètica estil LaboApp (fosc/negre amb accent blau), amb temes fosc / clar / sèpia
-- La configuració (mida, tema, amplada, transició) es desa al navegador
+- La configuració (mida, tema, amplada, transició), el text carregat i la posició actual es desen en tancar i es restauren en tornar a obrir
 
 ## Format de text (cançons)
 
